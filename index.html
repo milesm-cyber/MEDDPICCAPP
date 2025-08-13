@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>MEDDPICC Deal Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --panel: #111318;
+      --muted: #9aa4b2;
+      --text: #e6e9ef;
+      --accent: #6ee7b7; /* mint */
+      --warn: #fca5a5;   /* soft red */
+      --link: #93c5fd;
+      --ring: rgba(110,231,183,0.35);
+      --card: #0f1115;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+      background: radial-gradient(1200px 1200px at 80% -10%, #182235 0%, transparent 55%), var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      padding: 20px clamp(16px, 4vw, 28px);
+      display: flex; align-items: center; gap: 16px; justify-content: space-between;
+      position: sticky; top: 0; backdrop-filter: blur(6px); background: rgba(11,12,16,0.65); border-bottom: 1px solid #1c2432;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .logo { width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #5eead4, #93c5fd); box-shadow: 0 0 0 3px rgba(147,197,253,0.15); }
+    .title { font-weight: 700; letter-spacing: 0.2px }
+    .shell {
+      padding: 20px clamp(16px, 4vw, 28px) 44px;
+      display: grid; gap: 16px;
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%), var(--panel);
+      border: 1px solid #1b2130; border-radius: 16px; padding: clamp(14px, 2vw, 18px);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.02);
+    }
+    .card h2, .card h3 { margin: 10px 0 6px; }
+    .subtle { color: var(--muted); font-size: 13px }
+    .stack { display: grid; gap: 12px; }
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
+    .field { display: grid; gap: 8px; }
+    label { font-weight: 600; }
+    textarea, input[type="text"], input[type="date"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #243147; background: #0c1018; color: var(--text);
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus { box-shadow: 0 0 0 4px var(--ring); border-color: #2d3d5a; }
+    .radio-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid #22304a; background: #0f1420; border-radius: 999px; padding: 6px 10px; cursor: pointer; user-select: none;
+    }
+    .chip input { accent-color: var(--accent) }
+    .muted { color: var(--muted) }
+    .score {
+      display: grid; gap: 16px; place-items: center; padding: 12px;
+    }
+    .gauge {
+      --val: 72;
+      width: 220px; height: 220px; border-radius: 50%;
+      background:
+        conic-gradient(from -90deg,
+          #f87171 max(0,var(--cut)),
+          #fbbf24 max(var(--cut), calc(var(--val) * 1% - 20%)),
+          #34d399 max(calc(var(--val) * 1%), 0),
+          #111318 0);
+      display: grid; place-items: center; filter: drop-shadow(0 10px 24px rgba(0,0,0,0.35));
+      position: relative;
+    }
+    .gauge::after {
+      content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--card);
+      box-shadow: inset 0 0 0 1px #1c2333;
+    }
+    .gauge > .num {
+      position: relative; z-index: 1; font-size: 44px; font-weight: 800; letter-spacing: -0.5px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; font-weight: 600;
+      border: 1px solid #243147; background: #0e1320; color: var(--text);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, .btn {
+      border: 1px solid #1f2b42; background: #131a28; color: var(--text); padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    button.primary { background: linear-gradient(135deg, #5eead4, #93c5fd); color: #0b0c10; border-color: transparent; }
+    .list { display: grid; gap: 8px; margin: 0; padding: 0 0 0 18px; }
+    .warn { color: var(--warn) }
+    .ok { color: var(--accent) }
+    .footer {
+      margin-top: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      color: var(--muted); font-size: 12px;
+    }
+    .divider { height: 1px; background: #192233; margin: 10px 0 6px; }
+    .tiny { font-size: 12px }
+    .pill { display:inline-block; padding:.25rem .5rem; border:1px solid #243147; border-radius:999px; }
+    .grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 980px){ .grid-3{grid-template-columns:1fr} }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#0c1018; border:1px solid #22304a; padding:.1rem .35rem; border-radius:6px; }
+    .note { font-size: 12px; color: var(--muted) }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <div class="title">MEDDPICC Deal Coach</div>
+        <div class="subtle">Score completeness · surface risk · pressure test with Command of the Message</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="newDeal">New deal</button>
+      <button id="export">Export JSON</button>
+      <label class="btn" for="importFile" style="cursor:pointer;">Import JSON<input id="importFile" type="file" accept="application/json" style="display:none;"></label>
+      <button onclick="window.print()">Print</button>
+    </div>
+  </header>
+
+  <main class="shell" id="app">
+    <!-- LEFT: Inputs -->
+    <section class="card">
+      <h2>Deal inputs</h2>
+      <div class="row">
+        <div class="field">
+          <label>Deal name</label>
+          <input id="dealName" type="text" placeholder="Acme — RecruitOps platform EMEA" />
+        </div>
+        <div class="field">
+          <label>Target close date</label>
+          <input id="closeDate" type="date" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>MEDDPICC</h3>
+      <p class="subtle tiny">Each element: select current confidence and leave notes. Scoring updates live.</p>
+      <div class="stack" id="meddpiccFields"></div>
+
+      <div class="divider"></div>
+
+      <h3>Command of the Message — pressure test</h3>
+      <div class="grid-3">
+        <div class="field">
+          <label>Why change?</label>
+          <textarea id="whyChange" rows="3" placeholder="The business problem & impact. What breaks if they don't?"></textarea>
+        </div>
+        <div class="field">
+          <label>Why now?</label>
+          <textarea id="whyNow" rows="3" placeholder="Compelling event / deadline / cost of waiting."></textarea>
+        </div>
+        <div class="field">
+          <label>Why you?</label>
+          <textarea id="whyYou" rows="3" placeholder="Differentiated capabilities mapped to metrics."></textarea>
+        </div>
+        <div class="field">
+          <label>Required capabilities</label>
+          <textarea id="reqCaps" rows="3" placeholder="Mutually agreed required capabilities you must meet."></textarea>
+        </div>
+        <div class="field">
+          <label>Proof & plan</label>
+          <textarea id="proof" rows="3" placeholder="Mutual success plan, proof points, references."></textarea>
+        </div>
+        <div class="field">
+          <label>Critical event date</label>
+          <input id="criticalDate" type="date" />
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:10px">
+        <button class="primary" id="runPressure">Run pressure test</button>
+        <span class="note">Tip: hit <span class="kbd">Cmd/Ctrl</span> + <span class="kbd">S</span> to save locally.</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: Score & Insights -->
+    <aside class="card">
+      <div class="score">
+        <div class="gauge" id="gauge" style="--val:0;">
+          <div class="num" id="scoreNum">0</div>
+        </div>
+        <div>
+          <span class="badge" id="riskBadge">Risk: —</span>
+          <span class="pill muted" id="dealLabel"></span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>Insights</h3>
+      <ul class="list" id="insights"></ul>
+
+      <div class="divider"></div>
+
+      <h3>Pressure test flags</h3>
+      <ul class="list" id="pressureFlags">
+        <li class="muted">Run the pressure test to see gaps.</li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <h3>Weighting (MEDDPICC)</h3>
+      <p class="tiny muted">Scoring rubric (0–100). “Unknown”=0, “Hypothesis”=0.5, “Validated w/ user”=0.8, “Verified w/ evidence”=1.0 — multiplied by weight.</p>
+      <ul class="list tiny" id="weightsList"></ul>
+
+      <div class="footer">
+        <div>Data stored locally in your browser.</div>
+        <div><span class="muted">v1.0 — made for rigorous sellers</span></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // ---------- Config ----------
+    const WEIGHTS = {
+      M: 0.15,  // Metrics
+      E: 0.15,  // Economic Buyer
+      DC: 0.12, // Decision Criteria
+      DP: 0.12, // Decision Process
+      PP: 0.10, // Paper Process
+      IP: 0.16, // Identify Pain
+      CH: 0.12, // Champion
+      CO: 0.08  // Competition
+    };
+    const STATUS_MAP = { 0: 0.0, 1: 0.5, 2: 0.8, 3: 1.0 };
+    const LABELS = {
+      M: "Metrics", E: "Economic Buyer", DC: "Decision Criteria", DP: "Decision Process",
+      PP: "Paper Process", IP: "Identify Pain", CH: "Champion", CO: "Competition"
+    };
+    const STORAGE_KEY = "meddpicc-deal";
+
+    const FIELDS = [
+      { key: "M", prompt: "What measurable business outcomes matter? Baselines & targets?", notes:"metricsNotes" },
+      { key: "E", prompt: "Who is the EB? Have you met? What do they care about?", notes:"ebNotes" },
+      { key: "DC", prompt: "Technical/commercial criteria. Who set them? Fit vs gaps?", notes:"dcNotes" },
+      { key: "DP", prompt: "Steps, approvers, and timeline to a decision.", notes:"dpNotes" },
+      { key: "PP", prompt: "Legal, InfoSec, procurement steps & lead times.", notes:"ppNotes" },
+      { key: "IP", prompt: "Acute pains tied to metrics; impact if unchanged.", notes:"ipNotes" },
+      { key: "CH", prompt: "Your champion’s power, influence, and plan to win.", notes:"chNotes" },
+      { key: "CO", prompt: "Who else is in? Your differentiation by buyer role.", notes:"coNotes" },
+    ];
+
+    // ---------- UI wiring ----------
+    const medContainer = document.getElementById("meddpiccFields");
+    const insightsEl = document.getElementById("insights");
+    const flagsEl = document.getElementById("pressureFlags");
+    const gauge = document.getElementById("gauge");
+    const scoreNum = document.getElementById("scoreNum");
+    const riskBadge = document.getElementById("riskBadge");
+    const weightsList = document.getElementById("weightsList");
+    const dealLabel = document.getElementById("dealLabel");
+
+    function chip(id, name, value, label){
+      const checked = value===Number(label.value) ? "checked" : "";
+      return `<label class="chip"><input type="radio" name="${name}" value="${label.value}" ${checked}> ${label.text}</label>`;
+    }
+
+    function renderWeights(){
+      const entries = Object.entries(WEIGHTS).map(([k,w]) => `<li>${LABELS[k]} — <strong>${Math.round(w*100)}%</strong></li>`).join("");
+      weightsList.innerHTML = entries;
+    }
+
+    function renderMEDDPICC(state){
+      medContainer.innerHTML = "";
+      FIELDS.forEach(({key, prompt, notes}) => {
+        const val = state.status?.[key] ?? 0;
+        const notesVal = state.notes?.[notes] ?? "";
+        const block = document.createElement("div");
+        block.className = "card";
+        block.style.padding = "12px";
+        block.innerHTML = `
+          <div class="field">
+            <label>${LABELS[key]} <span class="muted tiny">(${key})</span></label>
+            <div class="radio-row" data-key="${key}">
+              ${[
+                {value:0, text:"Unknown"},
+                {value:1, text:"Hypothesis"},
+                {value:2, text:"Validated w/ user"},
+                {value:3, text:"Verified w/ evidence"}
+              ].map(opt => chip(`${key}-s`, key, val, opt)).join("")}
+            </div>
+          </div>
+          <div class="field">
+            <textarea id="${notes}" rows="2" placeholder="${prompt}">${notesVal || ""}</textarea>
+          </div>
+        `;
+        medContainer.appendChild(block);
+      });
+
+      medContainer.querySelectorAll("input[type=radio]").forEach(r => {
+        r.addEventListener("change", () => {
+          appState.status[r.name] = Number(r.value);
+          save(); updateScore();
+        });
+      });
+      FIELDS.forEach(({notes})=>{
+        const t = document.getElementById(notes);
+        t.addEventListener("input", () => { appState.notes[notes] = t.value; save(); });
+      });
+    }
+
+    // ---------- Scoring ----------
+    function computeScore(state){
+      // Base score
+      let score = 0;
+      for (const [k,w] of Object.entries(WEIGHTS)){
+        const lvl = STATUS_MAP[state.status?.[k] ?? 0] || 0;
+        score += (lvl * w * 100);
+      }
+
+      // Penalties / adjustments
+      const now = new Date();
+      const closeDate = state.closeDate ? new Date(state.closeDate) : null;
+      const daysToClose = (closeDate ? (closeDate - now) / (1000*60*60*24) : null);
+
+      if ((state.status?.E ?? 0) < 2) score -= 10;     // EB not validated
+      if ((state.status?.CH ?? 0) < 2) score -= 10;    // No champion
+      if ((state.status?.CO ?? 0) < 1) score -= 5;     // No comp intel
+      if (daysToClose !== null && daysToClose <= 30 && (state.status?.PP ?? 0) < 2) score -= 5; // close soon, PP weak
+      if (!state.criticalDate) score -= 5;             // No compelling date in CoM
+
+      // Clamp
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      return score;
+    }
+
+    function riskLabel(score){
+      if (score >= 80) return { label: "Low risk", klass: "ok" };
+      if (score >= 60) return { label: "Medium risk", klass: "" };
+      return { label: "High risk", klass: "warn" };
+    }
+
+    function updateScore(){
+      const score = computeScore(appState);
+      const r = riskLabel(score);
+
+      gauge.style.setProperty("--val", String(score));
+      scoreNum.textContent = String(score);
+      riskBadge.textContent = `Risk: ${r.label}`;
+      riskBadge.className = "badge " + (r.klass || "");
+      dealLabel.textContent = appState.dealName || "";
+
+      // Insights list
+      const tips = [];
+      if ((appState.status?.E ?? 0) < 2) tips.push("Book a meeting with the Economic Buyer; capture their top 3 metrics and decision narrative.");
+      if ((appState.status?.CH ?? 0) < 2) tips.push("Develop a real Champion: power + influence + plan. Align on Mutual Success Plan.");
+      if ((appState.status?.PP ?? 0) < 2) tips.push("Map Paper Process (legal/InfoSec/procurement) with durations and owners.");
+      if ((appState.status?.IP ?? 0) < 2) tips.push("Pressure test pain → quantified impact tied to Metrics (before/after).");
+      if ((appState.status?.DC ?? 0) < 2) tips.push("Secure mutually agreed Decision Criteria and tie them to your differentiators.");
+      if ((appState.status?.CO ?? 0) < 2) tips.push("Name the competition role-by-role and write the knockout strategy.");
+      if (!appState.criticalDate) tips.push("Set a compelling event/critical date and tie milestones backward.");
+      if (tips.length === 0) tips.push("Nice posture. Maintain exec cadence and lock MSAs early.");
+      insightsEl.innerHTML = tips.map(t => `<li>${t}</li>`).join("");
+    }
+
+    // ---------- Pressure test (CoM) ----------
+    function runPressureTest(){
+      const flags = [];
+      const wc = (appState.whyChange || "").trim();
+      const wn = (appState.whyNow || "").trim();
+      const wy = (appState.whyYou || "").trim();
+      const rc = (appState.reqCaps || "").trim();
+      const pr = (appState.proof || "").trim();
+
+      if (wc.length < 30) flags.push("“Why change?” is thin. Write the operational + financial pain, and the cost of doing nothing.");
+      if (!appState.criticalDate) flags.push("No critical event date. Anchor timeline to a board meeting, hiring class, or contract rollover.");
+      if (wn.length < 20) flags.push("“Why now?” lacks a compelling trigger. Add deadlines, penalties, or opportunity windows.");
+      if (rc.length < 20) flags.push("“Required capabilities” not mutually agreed. Convert features into capabilities and get customer sign-off.");
+      if (wy.length < 20) flags.push("“Why you?” doesn’t articulate differentiated proof. Map to Decision Criteria; cite unique advantages.");
+      if (pr.length < 20) flags.push("No proof or Mutual Success Plan. Add references, pilots with exit criteria, or executive sponsor letter.");
+
+      if ((appState.status?.E ?? 0) < 2) flags.push("Reach the EB within 7 days. Rehearse the EB story with your Champion before that meeting.");
+      if ((appState.status?.CH ?? 0) < 2) flags.push("Champion isn’t real yet. Test for power/influence; can they sell when you’re not in the room?");
+      if ((appState.status?.PP ?? 0) < 2) flags.push("Paper Process unmapped. Start MSA/security now; time kills deals.");
+
+      flagsEl.innerHTML = flags.length
+        ? flags.map(f => `<li class="${/No |thin|lacks|isn’t|unmapped|No /.test(f)?'warn':''}">${f}</li>`).join("")
+        : `<li class="ok">Solid narrative. Keep exec cadence and lock a joint timeline.</li>`;
+
+      save(); updateScore();
+    }
+
+    // ---------- State / persistence ----------
+    const appState = load() || {
+      dealName: "",
+      closeDate: "",
+      status: {},
+      notes: {},
+      whyChange: "", whyNow: "", whyYou: "", reqCaps: "", proof: "", criticalDate: ""
+    };
+
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+    function load(){
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || ""); } catch { return null; }
+    }
+    function reset(){
+      localStorage.removeItem(STORAGE_KEY);
+      Object.assign(appState, {
+        dealName: "", closeDate: "",
+        status: {}, notes: {},
+        whyChange: "", whyNow: "", whyYou: "", reqCaps: "", proof: "", criticalDate: ""
+      });
+      document.getElementById("dealName").value = "";
+      document.getElementById("closeDate").value = "";
+      document.getElementById("whyChange").value = "";
+      document.getElementById("whyNow").value = "";
+      document.getElementById("whyYou").value = "";
+      document.getElementById("reqCaps").value = "";
+      document.getElementById("proof").value = "";
+      document.getElementById("criticalDate").value = "";
+      renderMEDDPICC(appState);
+      runPressureTest();
+    }
+
+    // ---------- Bind header actions ----------
+    document.getElementById("newDeal").addEventListener("click", () => {
+      if (confirm("Start a new blank deal? This clears local data.")) reset();
+    });
+
+    document.getElementById("export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safe = (appState.dealName || "deal").replace(/[^\w-]+/g, "-");
+      a.href = url; a.download = `${safe}.json`; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          Object.assign(appState, data);
+          // Re-render and re-bind
+          init();
+        } catch {
+          alert("Invalid JSON.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // ---------- Bind inputs ----------
+    function bindBasics(){
+      const id = (x)=>document.getElementById(x);
+      id("dealName").value = appState.dealName || "";
+      id("dealName").addEventListener("input", e => { appState.dealName = e.target.value; save(); updateScore(); });
+      id("closeDate").value = appState.closeDate || "";
+      id("closeDate").addEventListener("change", e => { appState.closeDate = e.target.value; save(); updateScore(); });
+
+      ["whyChange","whyNow","whyYou","reqCaps","proof"].forEach(k=>{
+        const el = id(k); el.value = appState[k] || "";
+        el.addEventListener("input", e => { appState[k] = e.target.value; save(); });
+      });
+      id("criticalDate").value = appState.criticalDate || "";
+      id("criticalDate").addEventListener("change", e => { appState.criticalDate = e.target.value; save(); updateScore(); });
+
+      document.getElementById("runPressure").addEventListener("click", runPressureTest);
+    }
+
+    // ---------- Init ----------
+    function init(){
+      renderWeights();
+      renderMEDDPICC(appState);
+      bindBasics();
+      runPressureTest();
+    }
+    init();
+
+    // Cmd/Ctrl + S to save snapshot file
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"){
+        e.preventDefault();
+        document.getElementById("export").click();
+      }
+    });
+  </script>
+</body>
+</html>
